@@ -35,6 +35,14 @@ button.ghost{background:#fff;color:#E8590C;border:1.5px solid #E8590C}
 .big{font-size:34px;font-weight:700;color:#E8590C}
 .wrongline{font-size:14px;line-height:1.85}
 .wrongline i{color:#D64545;font-style:normal}.wrongline b{color:#2E9E5B}.wrongline u{color:#D98A20;text-decoration:none}
+.qcard{border-bottom:1px dashed #F0E7DE;padding:11px 0}
+.qcard:last-child{border-bottom:0}
+.qline{font-size:15px;line-height:1.75;font-weight:600}
+.qline b{color:#2E9E5B}
+.qmeta{font-size:13px;color:#888;margin-top:5px;line-height:1.7}
+.qmeta .bad{color:#D64545;text-decoration:line-through}
+.qmeta .warn{color:#D98A20}
+.qmeta b{color:#2E9E5B}
 #card{width:100%;font-family:inherit;font-size:13px;line-height:1.7;padding:12px;border:1px dashed #EADFD3;
  border-radius:10px;background:#FFF9F2;color:#444;resize:none;margin-top:10px}
 .plist{font-size:15px;line-height:1.85}
@@ -207,7 +215,15 @@ function finish(){
     + (alt.length ? `\n近义${alt.length}：${alt.map(r=>r.item.w).join(' / ')}` : '')
     + (wrong.length ? `\n错${wrong.length}：${wrong.map(r=>r.item.w).join(' / ')}` : '');
 
-  const line = (r, cls) => `<div>${esc(r.item.p+' '+r.item.z)}　你写：<${cls}>${esc(r.wrote||'（空）')}</${cls}>　应为：<b>${esc(r.item.w)}</b></div>`;
+  const qblock = r => {
+    const it = r.item, ans = it.sf || it.w, wrote = r.wrote || '（空）';
+    const sent = it.s ? esc(it.s).replace('___', '<b>' + esc(ans) + '</b>') : '';
+    const cls = r.g === 'wrong' ? 'bad' : 'warn';
+    return `<div class="qcard">
+      ${sent ? `<div class="qline">${sent}</div>` : ''}
+      <div class="qmeta">${esc((it.p ? it.p + ' ' : '') + it.z)}　你写：<span class="${cls}">${esc(wrote)}</span>${sent ? '' : '　应为：<b>' + esc(it.w) + '</b>'}</div>
+    </div>`;
+  };
   $('#wrap').innerHTML = `
   <header><span>外研 · <b>第 ${doneDay} 天完成</b></span><span>${today()}</span></header>
   <div class="card"><h3>${good.length===total ? '全对' : '今天的结果'}</h3>
@@ -219,8 +235,8 @@ function finish(){
     <div class="row"><span>用时</span><span>看 ${fmt(Math.round(sess.previewMs/1000))}　写 ${fmt(Math.round(quizMs/1000))}</span></div>
     <div class="row"><span>错词池</span><span>${S.pool.length} 个${S.pool.length>=40?'（超 40，先清池）':''}</span></div>
   </div>
-  ${(alt.length||wrong.length) ? `<div class="card"><h3>要重看的</h3><div class="wrongline">`
-    + alt.map(r=>line(r,'u')).join('') + wrong.map(r=>line(r,'i')).join('')
+  ${(alt.length||wrong.length) ? `<div class="card"><h3>错的这几题（原题带答案）</h3><div class="wrongline">`
+    + alt.concat(wrong).map(qblock).join('')
     + `</div></div>` : ''}
   <div class="card"><h3>发给家长</h3>
     <textarea id="card" readonly>${esc(card)}</textarea>
